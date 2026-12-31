@@ -121,6 +121,12 @@ interface TillProps {
    *  showing the "New item" button; quickAddProduct() re-checks both
    *  itself, the real gate. */
   canQuickAddProduct: boolean;
+  /** discounts.apply or discounts.apply.unlimited at this branch. */
+  canApplyDiscount: boolean;
+  /** discounts.apply.unlimited at this branch — bypasses discountCapPercent. */
+  canApplyUnlimitedDiscount: boolean;
+  /** From pos_settings.default_discount_cap_percent (0–100). */
+  discountCapPercent: number;
 }
 
 export function Till({
@@ -136,6 +142,9 @@ export function Till({
   momoEnabled,
   canOpenDrawer,
   canQuickAddProduct,
+  canApplyDiscount,
+  canApplyUnlimitedDiscount,
+  discountCapPercent,
 }: TillProps) {
   const [state, formAction] = useFormState(completeSale, initialState);
   const toast = useToast();
@@ -157,6 +166,7 @@ export function Till({
   const [customerId, setCustomerId] = useState("");
   const [tendered, setTendered] = useState("");
   const [cashPart, setCashPart] = useState("");
+  const [discountInput, setDiscountInput] = useState("");
   const [momoNumber, setMomoNumber] = useState("");
   // Phase 17 (Synchronization), client half — "mid-session resilience"
   // only (see docs/ARCHITECTURE.md): if the connection drops while this
@@ -422,12 +432,30 @@ export function Till({
   // immediately, not 180ms later.
   const activeCart = useMemo(() => cart.filter((line) => !removingKeys.has(line.key)), [cart, removingKeys]);
 
+  const parsedDiscount = Number(discountInput);
+  const discountPercent =
+    canApplyDiscount && discountInput.trim().length > 0 && Number.isFinite(parsedDiscount) && parsedDiscount > 0
+      ? Math.min(Math.round(parsedDiscount * 100) / 100, 100)
+      : 0;
+  const discountExceedsCap =
+    discountPercent > 0 && !canApplyUnlimitedDiscount && discountPercent > discountCapPercent;
+
   // A preview only. The database recomputes every figure from the catalog
-  // when the sale is rung up — see create_sale() in migration 0020.
-  const total = activeCart.reduce((sum, line) => {
-    const product = byId.get(line.variantId);
-    return sum + (product ? product.price * line.quantity : 0);
-  }, 0);
+  // when the sale is rung up — see create_sale() in migration 0020/0064.
+  const { total, discountAmount } = activeCart.reduce(
+    (acc, line) => {
+      const product = byId.get(line.variantId);
+      if (!product) return acc;
+      const lineGross = Math.round(product.price * line.quantity * 100) / 100;
+      const lineDiscount =
+        discountPercent > 0 ? Math.round(lineGross * (discountPercent / 100) * 100) / 100 : 0;
+      return {
+        total: Math.round((acc.total + (lineGross - lineDiscount)) * 100) / 100,
+        discountAmount: Math.round((acc.discountAmount + lineDiscount) * 100) / 100,
+      };
+    },
+    { total: 0, discountAmount: 0 }
+  );
 
   const tenderedNumber = Number(tendered);
   const change = paymentMethod === "cash" && Number.isFinite(tenderedNumber) ? tenderedNumber - total : 0;
@@ -476,6 +504,10 @@ export function Till({
     setQueueError(null);
 
     if (activeCart.length === 0 || missingRenderedBy) return;
+    if (discountExceedsCap) {
+      setQueueError(`Discount exceeds your ${discountCapPercent}% limit.`);
+      return;
+    }
 
     if (paymentMethod !== "cash" && paymentMethod !== "credit") {
       setQueueError("Only cash or on-account sales can be taken while offline.");
@@ -509,6 +541,7 @@ export function Till({
       customerId: customerId || undefined,
       paymentMethod: offlinePaymentMethod,
       amountTendered: offlinePaymentMethod === "cash" ? tenderedNumber : 0,
+      discountPercent,
       items: activeCart.map((line) => {
         const renderer = decodeRenderer(line.renderedBy);
         return {
@@ -876,10 +909,36 @@ export function Till({
                 {formatMoney(toMinorUnits(total), currencyCode)}
               </span>
             </div>
+            {discountAmount > 0 ? (
+              <p className="mt-1 text-right text-xs text-emerald-700 dark:text-emerald-400">
+                Includes {discountPercent}% discount (−{formatMoney(toMinorUnits(discountAmount), currencyCode)})
+              </p>
+            ) : null}
             <p className="mt-1 text-right text-xs text-neutral-500 dark:text-ink-muted">
               Tax included. Confirmed by the server when you take payment.
             </p>
           </Card>
+
+          {canApplyDiscount ? (
+            <Field
+              label={canApplyUnlimitedDiscount ? "Discount (%)" : `Discount (% · max ${discountCapPercent}%)`}
+              name="discountPercent"
+              type="number"
+              step="0.01"
+              min={0}
+              max={canApplyUnlimitedDiscount ? 100 : discountCapPercent}
+              placeholder="0"
+              value={discountInput}
+              onChange={(e) => setDiscountInput(e.target.value)}
+              error={
+                discountExceedsCap
+                  ? `Your role can discount up to ${discountCapPercent}%.`
+                  : state.fieldErrors?.discountPercent
+              }
+            />
+          ) : (
+            <input type="hidden" name="discountPercent" value="0" />
+          )}
 
           {!isOnline ? (
             <p className="rounded-xl bg-amber-50 px-3.5 py-2.5 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-300">
@@ -1052,7 +1111,7 @@ export function Till({
           <SubmitButton
             pendingText="Taking payment…"
             className="min-h-[52px] text-base"
-            disabled={activeCart.length === 0 || missingRenderedBy}
+            disabled={activeCart.length === 0 || missingRenderedBy || discountExceedsCap}
           >
             {paymentMethod === "cash"
               ? "Take cash"

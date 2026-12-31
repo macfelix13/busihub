@@ -1,9 +1,9 @@
-﻿"use server";
+"use server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { requirePermission, AuthorizationError } from "@/lib/rbac/guard";
+import { requirePermission, requireBranchPermission, AuthorizationError } from "@/lib/rbac/guard";
 import { PERMISSIONS, type PermissionKey } from "@/lib/rbac/permissions";
 import { getCurrentBusinessId } from "@/lib/auth/current-business";
 import {
@@ -102,7 +102,8 @@ export async function createPurchaseOrder(_prevState: FormState, formData: FormD
   const supabase = await createServerSupabaseClient();
 
   try {
-    await requirePurchasingPermission(supabase, PERMISSIONS.PURCHASE_ORDERS_CREATE);
+    await getCurrentBusinessId(supabase);
+    await requireBranchPermission(supabase, parsed.data.branchId, PERMISSIONS.PURCHASE_ORDERS_CREATE);
   } catch (err) {
     if (err instanceof AuthorizationError) return { error: err.message };
     console.error("createPurchaseOrder: permission/business lookup failed", err);

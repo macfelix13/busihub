@@ -124,6 +124,9 @@ jobs:
       - name: Run support request tests
         run: psql -v ON_ERROR_STOP=1 -f tests/security/support_requests.sql
 
+      - name: Run branch permissions & discount cap tests
+        run: psql -v ON_ERROR_STOP=1 -f tests/security/branch_permissions_and_discount_cap.sql
+
   app:
     name: Typecheck, lint, build
     runs-on: ubuntu-latest

@@ -82,3 +82,15 @@ export async function hasPermission(
   });
   return !error && Boolean(data);
 }
+
+export async function hasBranchPermission(
+  supabase: SupabaseClient,
+  branchId: string,
+  permission: PermissionKey
+): Promise<boolean> {
+  const { data, error } = await supabase.rpc("app_has_branch_permission", {
+    p_branch_id: branchId,
+    p_permission_key: permission,
+  });
+  return !error && Boolean(data);
+}

@@ -15,14 +15,17 @@ import { describeBalance } from "@/lib/validation/customers";
 
 export const metadata = { title: "Customers" };
 
+const PAGE_SIZE = 50;
+
 export default async function CustomersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; status?: string; owing?: string }>;
+  searchParams: Promise<{ q?: string; status?: string; owing?: string; page?: string }>;
 }) {
-  const { q, status, owing } = await searchParams;
+  const { q, status, owing, page } = await searchParams;
   const activeStatus = status === "archived" ? "archived" : "active";
   const owingOnly = owing === "1";
+  const pageNumber = Math.max(1, Number.parseInt(page ?? "1", 10) || 1);
 
   const supabase = await createServerSupabaseClient();
   const businessId = await getCurrentBusinessId(supabase);
@@ -37,40 +40,101 @@ export default async function CustomersPage({
     redirect("/dashboard");
   }
 
-  let query = supabase
-    .from("customers")
-    .select("id, name, phone, email, credit_limit, status")
-    .eq("status", activeStatus)
-    .order("name", { ascending: true });
+  // Fetch only owing balances (balance > 0) for the header summary and
+  // the "Owing" tab filter, rather than scanning every settled customer.
+  const { data: owingBalances, error: balancesError } = await supabase
+    .from("customer_balances")
+    .select("customer_id, balance")
+    .gt("balance", 0);
 
-  if (q && q.trim().length > 0) {
-    // Match a name OR a phone number, since the till looks people up by
-    // whichever they give. `or` needs the PostgREST filter syntax.
-    const term = q.trim().replace(/[(),]/g, "");
-    query = query.or(`name.ilike.%${term}%,phone.ilike.%${term}%`);
-  }
-
-  const [{ data: customers, error }, { data: balances, error: balancesError }] = await Promise.all([
-    query,
-    supabase.from("customer_balances").select("customer_id, balance"),
-  ]);
-
-  if (error) console.error("CustomersPage: customers query failed", error);
   if (balancesError) console.error("CustomersPage: balances query failed", balancesError);
 
-  const balanceByCustomer = new Map<string, number>(
-    (balances ?? []).map((b) => [
+  const owingBalanceByCustomer = new Map<string, number>(
+    (owingBalances ?? []).map((b) => [
       (b as { customer_id: string }).customer_id,
-      // numeric(14,2) arrives from PostgREST as a string, not a number.
       Number((b as { balance: number | string }).balance),
     ])
   );
+  const owingIds = Array.from(owingBalanceByCustomer.keys());
 
-  const rows = (customers ?? [])
-    .map((c) => ({ customer: c, balance: balanceByCustomer.get(c.id) ?? 0 }))
-    .filter((r) => (owingOnly ? r.balance > 0 : true));
+  let customers: {
+    id: string;
+    name: string;
+    phone: string | null;
+    email: string | null;
+    credit_limit: number | string;
+    status: string;
+  }[] = [];
+  let totalCount = 0;
+  let error: unknown = null;
 
-  const totalOwed = rows.reduce((sum, r) => sum + (r.balance > 0 ? r.balance : 0), 0);
+  if (!owingOnly || owingIds.length > 0) {
+    let query = supabase
+      .from("customers")
+      .select("id, name, phone, email, credit_limit, status", { count: "exact" })
+      .eq("status", activeStatus)
+      .order("name", { ascending: true })
+      .range((pageNumber - 1) * PAGE_SIZE, pageNumber * PAGE_SIZE - 1);
+
+    if (owingOnly) {
+      query = query.in("id", owingIds);
+    }
+
+    if (q && q.trim().length > 0) {
+      // Match a name OR a phone number, since the till looks people up by
+      // whichever they give. `or` needs the PostgREST filter syntax.
+      const term = q.trim().replace(/[(),]/g, "");
+      query = query.or(`name.ilike.%${term}%,phone.ilike.%${term}%`);
+    }
+
+    const res = await query;
+    customers = (res.data ?? []) as typeof customers;
+    totalCount = res.count ?? customers.length;
+    error = res.error;
+  }
+
+  if (error) console.error("CustomersPage: customers query failed", error);
+
+  // Fetch balances (including credit balances < 0) only for the current page.
+  const pageIds = customers.map((c) => c.id);
+  const balanceByCustomer = new Map<string, number>(owingBalanceByCustomer);
+  if (pageIds.length > 0 && !owingOnly) {
+    const { data: pageBalances, error: pageBalancesError } = await supabase
+      .from("customer_balances")
+      .select("customer_id, balance")
+      .in("customer_id", pageIds);
+    if (pageBalancesError) {
+      console.error("CustomersPage: page balances query failed", pageBalancesError);
+    } else {
+      for (const b of pageBalances ?? []) {
+        balanceByCustomer.set(
+          (b as { customer_id: string }).customer_id,
+          Number((b as { balance: number | string }).balance)
+        );
+      }
+    }
+  }
+
+  const rows = customers.map((c) => ({
+    customer: c,
+    balance: balanceByCustomer.get(c.id) ?? 0,
+  }));
+
+  const totalOwed = Array.from(owingBalanceByCustomer.values()).reduce((sum, bal) => sum + bal, 0);
+  const owingCustomerCount = owingBalanceByCustomer.size;
+  const lastPage = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+
+  function pageQuery(overrides: Record<string, string | undefined>) {
+    const params: Record<string, string> = {};
+    if (q) params.q = q;
+    if (activeStatus === "archived") params.status = "archived";
+    if (owingOnly) params.owing = "1";
+    for (const [k, v] of Object.entries(overrides)) {
+      if (v) params[k] = v;
+      else delete params[k];
+    }
+    return params;
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -78,7 +142,7 @@ export default async function CustomersPage({
         title="Customers"
         description={
           totalOwed > 0
-            ? `${formatMoney(toMinorUnits(totalOwed), currencyCode)} owed across ${rows.filter((r) => r.balance > 0).length} customer(s).`
+            ? `${formatMoney(toMinorUnits(totalOwed), currencyCode)} owed across ${owingCustomerCount} customer(s).`
             : "People who buy from you."
         }
         actions={
@@ -183,6 +247,26 @@ export default async function CustomersPage({
           </ul>
         </Card>
       )}
+
+      {totalCount > PAGE_SIZE ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <span className="text-neutral-500 dark:text-ink-muted">
+            Page {pageNumber} of {lastPage} · {totalCount} customers
+          </span>
+          <div className="flex gap-2">
+            {pageNumber > 1 ? (
+              <Link href={{ pathname: "/customers", query: pageQuery({ page: String(pageNumber - 1) }) }}>
+                <Button variant="secondary">Previous</Button>
+              </Link>
+            ) : null}
+            {pageNumber < lastPage ? (
+              <Link href={{ pathname: "/customers", query: pageQuery({ page: String(pageNumber + 1) }) }}>
+                <Button variant="secondary">Next</Button>
+              </Link>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

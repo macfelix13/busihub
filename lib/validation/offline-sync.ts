@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { cartLineSchema } from "./sales";
+import { cartLineSchema, discountPercentSchema } from "./sales";
 import { decimalField } from "./numeric";
 
 /**
@@ -53,6 +53,7 @@ export const queuedSaleSchema = z
       errorMap: () => ({ message: "Only cash or on-account sales can be synced from offline" }),
     }),
     amountTendered: queuedAmountSchema,
+    discountPercent: discountPercentSchema.optional().default(0),
     items: z.array(cartLineSchema).min(1, "A queued sale needs at least one item"),
   })
   .superRefine((data, ctx) => {

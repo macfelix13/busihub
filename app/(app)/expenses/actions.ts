@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { requirePermission, AuthorizationError } from "@/lib/rbac/guard";
+import { requirePermission, requireBranchPermission, AuthorizationError } from "@/lib/rbac/guard";
 import { PERMISSIONS } from "@/lib/rbac/permissions";
 import { getCurrentBusinessId } from "@/lib/auth/current-business";
 import { expenseSchema, voidExpenseSchema } from "@/lib/validation/expenses";
@@ -79,8 +79,8 @@ export async function recordExpense(_prevState: FormState, formData: FormData): 
   const supabase = await createServerSupabaseClient();
 
   try {
-    const businessId = await getCurrentBusinessId(supabase);
-    await requirePermission(supabase, businessId, PERMISSIONS.EXPENSES_CREATE);
+    await getCurrentBusinessId(supabase);
+    await requireBranchPermission(supabase, parsed.data.branchId, PERMISSIONS.EXPENSES_CREATE);
   } catch (err) {
     if (err instanceof AuthorizationError) return { error: err.message };
     console.error("recordExpense: permission/business lookup failed", err);

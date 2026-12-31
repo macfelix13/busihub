@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { requirePermission, AuthorizationError } from "@/lib/rbac/guard";
+import { requirePermission, requireBranchPermission, AuthorizationError } from "@/lib/rbac/guard";
 import { PERMISSIONS } from "@/lib/rbac/permissions";
 import { getCurrentBusinessId } from "@/lib/auth/current-business";
 import { startTillSession, endTillSession } from "@/lib/auth/till-session";
@@ -185,6 +185,7 @@ export async function completeSale(_prevState: FormState, formData: FormData): P
     cashAmount: formData.get("cashAmount"),
     momoNumber: formData.get("momoNumber"),
     momoNetwork: formData.get("momoNetwork"),
+    discountPercent: formData.get("discountPercent"),
     items,
   });
 
@@ -198,7 +199,7 @@ export async function completeSale(_prevState: FormState, formData: FormData): P
   let businessId: string;
   try {
     businessId = await getCurrentBusinessId(supabase);
-    await requirePermission(supabase, businessId, PERMISSIONS.SALES_PROCESS);
+    await requireBranchPermission(supabase, parsed.data.branchId, PERMISSIONS.SALES_PROCESS);
   } catch (err) {
     if (err instanceof AuthorizationError) return { error: err.message };
     console.error("completeSale: permission/business lookup failed", err);
@@ -216,6 +217,7 @@ export async function completeSale(_prevState: FormState, formData: FormData): P
     cashAmount,
     momoNumber,
     momoNetwork,
+    discountPercent,
     items: lines,
   } = parsed.data;
 
@@ -281,6 +283,8 @@ export async function completeSale(_prevState: FormState, formData: FormData): P
       provider_id: line.renderedByProviderId || null,
     })),
     p_payments: payments,
+    p_client_transaction_id: null,
+    p_discount_percent: discountPercent,
   });
 
   if (error) {
@@ -368,7 +372,7 @@ export async function openDrawerNoSale(branchId: string, reason?: string): Promi
   let businessId: string;
   try {
     businessId = await getCurrentBusinessId(supabase);
-    await requirePermission(supabase, businessId, PERMISSIONS.SALES_NO_SALE);
+    await requireBranchPermission(supabase, branchId, PERMISSIONS.SALES_NO_SALE);
   } catch (err) {
     if (err instanceof AuthorizationError) return { ok: false, error: err.message };
     console.error("openDrawerNoSale: permission/business lookup failed", err);

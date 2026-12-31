@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { checkoutSchema, paymentMethodLabel, normaliseMomoNumber } from "@/lib/validation/sales";
 
 const BRANCH = "11111111-1111-1111-1111-111111111111";
@@ -260,5 +260,36 @@ describe("checkoutSchema — what formData actually sends", () => {
     if (!result.success) {
       expect(result.error.issues.some((i) => i.path[0] === "momoNumber")).toBe(true);
     }
+  });
+
+  it("defaults omitted or blank discountPercent to 0 and rejects out-of-range discounts", () => {
+    const blank = checkoutSchema.safeParse(
+      fromForm({ branchId: BRANCH, customerId: "", paymentMethod: "cash", amountTendered: "100", cashAmount: "0" })
+    );
+    expect(blank.success).toBe(true);
+    if (blank.success) {
+      expect(blank.data.discountPercent).toBe(0);
+    }
+
+    const valid = checkoutSchema.safeParse({
+      ...fromForm({ branchId: BRANCH, customerId: "", paymentMethod: "cash", amountTendered: "95", cashAmount: "0" }),
+      discountPercent: "5",
+    });
+    expect(valid.success).toBe(true);
+    if (valid.success) {
+      expect(valid.data.discountPercent).toBe(5);
+    }
+
+    const over100 = checkoutSchema.safeParse({
+      ...fromForm({ branchId: BRANCH, customerId: "", paymentMethod: "cash", amountTendered: "0", cashAmount: "0" }),
+      discountPercent: "101",
+    });
+    expect(over100.success).toBe(false);
+
+    const negative = checkoutSchema.safeParse({
+      ...fromForm({ branchId: BRANCH, customerId: "", paymentMethod: "cash", amountTendered: "100", cashAmount: "0" }),
+      discountPercent: "-1",
+    });
+    expect(negative.success).toBe(false);
   });
 });

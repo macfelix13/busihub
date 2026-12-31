@@ -1,9 +1,9 @@
-﻿"use server";
+"use server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { requirePermission, AuthorizationError } from "@/lib/rbac/guard";
+import { requirePermission, requireBranchPermission, AuthorizationError } from "@/lib/rbac/guard";
 import { PERMISSIONS, type PermissionKey } from "@/lib/rbac/permissions";
 import { getCurrentBusinessId } from "@/lib/auth/current-business";
 import {
@@ -26,6 +26,15 @@ async function requireInventoryPermission(supabase: SupabaseServerClient, permis
   const businessId = await getCurrentBusinessId(supabase);
   await requirePermission(supabase, businessId, permission);
   return businessId;
+}
+
+async function requireBranchInventoryPermission(
+  supabase: SupabaseServerClient,
+  branchId: string,
+  permission: PermissionKey
+) {
+  await getCurrentBusinessId(supabase);
+  await requireBranchPermission(supabase, branchId, permission);
 }
 
 /**
@@ -83,7 +92,7 @@ export async function receiveStock(_prevState: FormState, formData: FormData): P
   const supabase = await createServerSupabaseClient();
 
   try {
-    await requireInventoryPermission(supabase, PERMISSIONS.INVENTORY_RECEIVE);
+    await requireBranchInventoryPermission(supabase, parsed.data.branchId, PERMISSIONS.INVENTORY_RECEIVE);
   } catch (err) {
     if (err instanceof AuthorizationError) return { error: err.message };
     console.error("receiveStock: permission/business lookup failed", err);
@@ -154,7 +163,7 @@ export async function addExpiryBatch(_prevState: FormState, formData: FormData):
     // the same kind of "stock is arriving/already here" record-keeping,
     // not a correction (that's inventory.adjust, used by deleteExpiryBatch
     // below).
-    await requireInventoryPermission(supabase, PERMISSIONS.INVENTORY_RECEIVE);
+    await requireBranchInventoryPermission(supabase, parsed.data.branchId, PERMISSIONS.INVENTORY_RECEIVE);
   } catch (err) {
     if (err instanceof AuthorizationError) return { error: err.message };
     console.error("addExpiryBatch: permission/business lookup failed", err);
@@ -217,7 +226,7 @@ export async function adjustStock(_prevState: FormState, formData: FormData): Pr
   const supabase = await createServerSupabaseClient();
 
   try {
-    await requireInventoryPermission(supabase, PERMISSIONS.INVENTORY_ADJUST);
+    await requireBranchInventoryPermission(supabase, parsed.data.branchId, PERMISSIONS.INVENTORY_ADJUST);
   } catch (err) {
     if (err instanceof AuthorizationError) return { error: err.message };
     console.error("adjustStock: permission/business lookup failed", err);
@@ -263,7 +272,7 @@ export async function recordStockCount(_prevState: FormState, formData: FormData
   const supabase = await createServerSupabaseClient();
 
   try {
-    await requireInventoryPermission(supabase, PERMISSIONS.INVENTORY_ADJUST);
+    await requireBranchInventoryPermission(supabase, parsed.data.branchId, PERMISSIONS.INVENTORY_ADJUST);
   } catch (err) {
     if (err instanceof AuthorizationError) return { error: err.message };
     console.error("recordStockCount: permission/business lookup failed", err);

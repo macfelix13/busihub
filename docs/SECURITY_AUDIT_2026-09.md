@@ -1,4 +1,4 @@
-﻿# Busihub — Security review, 2026-09
+# Busihub — Security review, 2026-09
 
 Corresponds to `docs/ARCHITECTURE.md`'s Phase 22, "Security review pass."
 
@@ -55,20 +55,14 @@ migration `0049_audit_log_gaps.sql`: both functions now write a
 `sale.voided` / `sale.refunded` row, in the same transaction as the
 reversal, alongside the notification each already wrote.
 
-**3. [Medium] Branch-level permission scoping is defined but never enforced. → OPEN — needs a product decision.**
-`app_has_branch_permission()`/`requireBranchPermission()` exist and are
-fully implemented, but are never called from any Server Action or RLS
-policy — every permission check in the app is business-wide only. A staff
-member with a role at only one branch can currently ring up sales, receive
-stock, or record expenses "at" a different branch of the *same* business
-by supplying that branch's id. This never crosses the tenant boundary, but
-it's real against the finer-grained model the schema supports. **Not
-auto-fixed**: wiring this up touches every till/inventory/expense mutation
-and changes real staff-facing behaviour (a cashier who could work either
-branch yesterday might not be able to tomorrow) — that's a product
-decision (build real per-branch enforcement vs. explicitly document branch
-id as data-scoping-only, not an authorization boundary), not a bug fix,
-per the brief's "explain major changes before making them."
+**3. [Medium] Branch-level permission scoping is defined but never enforced. → FIXED.**
+`app_has_branch_permission()` (migration `0063_branch_permissions.sql`) and
+`requireBranchPermission()` (`lib/rbac/guard.ts`) are now enforced across
+branch-scoped RLS policies and Server Actions (`till`, `sync`, `inventory`,
+`expenses`, `purchase-orders`, `void_sale()`, `finalize_sale()`). Owners
+(`business.manage`) retain access across all branches of their business;
+non-owners are strictly scoped to the branch(es) where they hold a role.
+Covered by `tests/security/branch_permissions_and_discount_cap.sql`.
 
 **4. [Medium] `products`/`product_variants` lacked a direct cross-tenant denial test. → FIXED.**
 The RLS policy itself was correctly scoped; what was missing was a
@@ -91,21 +85,15 @@ actually changes (`app/(app)/customers/actions.ts`); `createBranch()`/
 extended to cover all of these plus the pre-existing action types that
 previously had no friendly label (Item #9).
 
-**6. [Medium] The "discount cap" feature appears to be schema-only, not enforced. → OPEN — needs a product decision.**
-`discounts.apply`/`discounts.apply.unlimited` permissions and a
-`default_discount_cap_percent` setting exist, but no code path in the till
-or sale-creation logic actually applies or caps a discount at checkout —
-the feature is dormant, not built. This directly affected the public
-landing page shipped just before this review, which claimed "Discounts
-with a cap you control" and "A discount cap so cashiers can't discount
-without limit" — exactly the kind of claim the project's own "do not fake
-completion" rule exists to catch, and this review is what caught it in its
-own recent work, not just the legacy codebase. **Not auto-fixed**: building
-real sale-time discount enforcement is a genuine feature addition (UI,
-validation, `create_sale()` changes, new tests), not something to bundle
-silently into a "fix the security gaps" pass. Needs a decision: build it
-for real, or correct the two landing-page/staff-copy claims to stop saying
-it exists. Flagged to the user; awaiting direction.
+**6. [Medium] The "discount cap" feature appears to be schema-only, not enforced. → FIXED.**
+Migration `0064_discount_cap.sql` adds `sales.discount_percent` and
+`sales.discount_amount`, and updates `create_sale()` to enforce
+`discounts.apply` / `discounts.apply.unlimited` against
+`pos_settings.default_discount_cap_percent` (default 5%) server-side.
+`app/(app)/till/till.tsx`, `app/(app)/till/actions.ts`, and
+`app/api/sync/route.ts` now expose and validate the discount input for
+authorized staff. Covered by `tests/unit/sales.test.ts` and
+`tests/security/branch_permissions_and_discount_cap.sql`.
 
 **7. [Low] CSP allows `'unsafe-inline'` on `script-src`/`style-src`. → OPEN.**
 Already self-documented in `docs/SECURITY.md` as a known pre-launch item.

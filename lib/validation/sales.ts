@@ -34,6 +34,15 @@ const tenderedSchema = z.preprocess(
   )
 );
 
+/** Optional order-level discount percentage (0–100). Blank means 0%. */
+export const discountPercentSchema = z.preprocess(
+  (v) => (v === null || v === undefined || (typeof v === "string" && v.trim().length === 0) ? "0" : v),
+  decimalField({ decimals: 2, requiredMessage: "Enter a discount %", invalidMessage: "Enter a number" }).refine(
+    (n) => n >= 0 && n <= 100,
+    { message: "Discount must be between 0% and 100%" }
+  )
+);
+
 export const cartLineSchema = z
   .object({
     variantId: z.string().uuid("Choose a product"),
@@ -90,6 +99,7 @@ export const checkoutSchema = z
     // working the moment these fields were added.
     momoNumber: z.preprocess((v) => (v === null || v === undefined ? "" : v), z.string()),
     momoNetwork: z.preprocess((v) => (v === null || v === undefined ? "" : v), z.string()),
+    discountPercent: discountPercentSchema.optional().default(0),
     items: z.array(cartLineSchema).min(1, "Add something to the sale first."),
   })
   .superRefine((data, ctx) => {

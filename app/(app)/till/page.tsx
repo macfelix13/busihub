@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { hasPermission } from "@/lib/rbac/guard";
+import { hasPermission, hasBranchPermission } from "@/lib/rbac/guard";
 import { PERMISSIONS } from "@/lib/rbac/permissions";
 import { getCurrentBusinessId } from "@/lib/auth/current-business";
 import { readTillSession } from "@/lib/auth/till-session";
@@ -183,7 +183,12 @@ export default async function TillPage({
     );
   }
 
-  const [{ data: levels, error: levelsError }, { data: providerRows, error: providersError }] = await Promise.all([
+  const [
+    { data: levels, error: levelsError },
+    { data: providerRows, error: providersError },
+    canApplyDiscount,
+    canApplyUnlimitedDiscount,
+  ] = await Promise.all([
     supabase.from("stock_levels").select("variant_id, quantity").eq("branch_id", activeBranch.id),
     // The second renderer pool (migration 0045) — active service
     // providers tied to THIS branch specifically, unlike staff above
@@ -196,6 +201,8 @@ export default async function TillPage({
       .eq("branch_id", activeBranch.id)
       .eq("status", "active")
       .order("name"),
+    hasBranchPermission(supabase, activeBranch.id, PERMISSIONS.DISCOUNTS_APPLY),
+    hasBranchPermission(supabase, activeBranch.id, PERMISSIONS.DISCOUNTS_APPLY_UNLIMITED),
   ]);
 
   if (levelsError) console.error("TillPage: stock levels query failed", levelsError);
@@ -258,9 +265,12 @@ export default async function TillPage({
     (p) => ({ id: p.id, name: p.name, title: p.title })
   );
 
-  const allowNegativeStock = Boolean(
-    (settings?.pos_settings as { allow_negative_stock?: boolean } | null)?.allow_negative_stock
-  );
+  const posSettings = (settings?.pos_settings as {
+    allow_negative_stock?: boolean;
+    default_discount_cap_percent?: number;
+  } | null) ?? {};
+  const allowNegativeStock = Boolean(posSettings.allow_negative_stock);
+  const discountCapPercent = Number(posSettings.default_discount_cap_percent ?? 5);
 
   return (
     <Till
@@ -276,6 +286,9 @@ export default async function TillPage({
       momoEnabled={Boolean(momoEnabled)}
       canOpenDrawer={Boolean(canOpenDrawer)}
       canQuickAddProduct={Boolean(canCreateProducts) && Boolean(canReceiveStock)}
+      canApplyDiscount={Boolean(canApplyDiscount) || Boolean(canApplyUnlimitedDiscount)}
+      canApplyUnlimitedDiscount={Boolean(canApplyUnlimitedDiscount)}
+      discountCapPercent={discountCapPercent}
     />
   );
 }

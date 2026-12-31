@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { requirePermission, AuthorizationError } from "@/lib/rbac/guard";
+import { requirePermission, requireBranchPermission, AuthorizationError } from "@/lib/rbac/guard";
 import { PERMISSIONS } from "@/lib/rbac/permissions";
 import { getCurrentBusinessId, NoBusinessError } from "@/lib/auth/current-business";
 import { syncRequestSchema } from "@/lib/validation/offline-sync";
@@ -92,6 +92,20 @@ export async function POST(request: Request) {
   // critical path the way the live till is, so there is nothing to gain
   // by overlapping these round trips.
   for (const sale of parsed.data.sales) {
+    try {
+      await requireBranchPermission(supabase, sale.branchId, PERMISSIONS.SALES_PROCESS);
+    } catch (err) {
+      if (err instanceof AuthorizationError) {
+        results.push({
+          clientTransactionId: sale.clientTransactionId,
+          status: "error" as const,
+          error: "You don't have permission to sync sales at this branch.",
+        });
+        continue;
+      }
+      throw err;
+    }
+
     const { data: saleId, error } = await supabase.rpc("create_sale", {
       p_branch_id: sale.branchId,
       p_cashier_id: null,
@@ -106,6 +120,7 @@ export async function POST(request: Request) {
       })),
       p_payments: null,
       p_client_transaction_id: sale.clientTransactionId,
+      p_discount_percent: sale.discountPercent ?? 0,
     });
 
     if (error) {

@@ -1,17 +1,35 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("Public routes & auth guards", () => {
-  test("landing, login, register, and reset-password render cleanly", async ({ page }) => {
-    for (const path of ["/", "/login", "/register", "/reset-password"]) {
-      const response = await page.goto(path);
-      expect(response?.status(), `HTTP status for ${path}`).toBeLessThan(400);
-      await expect(page.locator("body")).toBeVisible();
+test.describe("Public routes, visual layout & auth guards", () => {
+  test("landing, login, register, and reset-password render cleanly with zero overflow or page errors", async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on("pageerror", (err) => pageErrors.push(err.message));
+
+    for (const viewport of [
+      { width: 1280, height: 800 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize(viewport);
+      for (const path of ["/", "/login", "/register", "/reset-password"]) {
+        const response = await page.goto(path, { waitUntil: "domcontentloaded" });
+        expect(response?.status(), `HTTP status for ${path}`).toBeLessThan(400);
+        await expect(page.locator("body")).toBeVisible();
+
+        const hasHorizontalOverflow = await page.evaluate(
+          () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1
+        );
+        expect(hasHorizontalOverflow, `Horizontal overflow on ${path} at ${viewport.width}px`).toBe(false);
+      }
     }
+
+    expect(pageErrors).toEqual([]);
   });
 
   test("unauthenticated visits to protected routes redirect to /login", async ({ page }) => {
     for (const path of ["/dashboard", "/till", "/products", "/customers", "/admin"]) {
-      await page.goto(path);
+      await page.goto(path, { waitUntil: "domcontentloaded" });
       await expect(page).toHaveURL(/\/login/);
     }
   });

@@ -164,12 +164,21 @@ export function BarcodeScannerModal({ onDetected, onClose }: BarcodeScannerModal
                   corner brackets so the box reads as "actively scanning"
                   rather than a plain camera preview. Never touches the
                   actual video frame @zxing/browser decodes underneath. */}
-              <div className="pointer-events-none absolute inset-6 rounded-lg border-2 border-lime-400/70">
-                <span className="absolute left-0 top-0 h-6 w-6 -translate-x-0.5 -translate-y-0.5 rounded-tl-lg border-l-4 border-t-4 border-lime-400" />
-                <span className="absolute right-0 top-0 h-6 w-6 translate-x-0.5 -translate-y-0.5 rounded-tr-lg border-r-4 border-t-4 border-lime-400" />
-                <span className="absolute bottom-0 left-0 h-6 w-6 -translate-x-0.5 translate-y-0.5 rounded-bl-lg border-b-4 border-l-4 border-lime-400" />
-                <span className="absolute bottom-0 right-0 h-6 w-6 translate-x-0.5 translate-y-0.5 rounded-br-lg border-b-4 border-r-4 border-lime-400" />
-                <span className="absolute inset-x-0 top-0 h-0.5 animate-scan-line bg-lime-400/90 shadow-[0_0_6px_1px_rgba(217,242,27,0.7)]" />
+              <div className="pointer-events-none absolute inset-6 rounded-xl ring-1 ring-inset ring-lime-400/50">
+                <svg
+                  className="absolute inset-0 h-full w-full text-lime-400"
+                  viewBox="0 0 200 200"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M4 28V12C4 7.58 7.58 4 12 4H28M172 4H188C192.42 4 196 7.58 196 12V28M196 172V188C196 192.42 192.42 196 188 196H172M28 196H12C7.58 196 4 192.42 4 188V172"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <span className="absolute inset-x-2 top-0 h-0.5 animate-scan-line bg-lime-400/90" />
               </div>
             </div>
             <p className="mt-2 text-center text-sm text-neutral-500 dark:text-ink-muted">

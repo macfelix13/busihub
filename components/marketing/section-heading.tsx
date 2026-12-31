@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils";
  * defined once.
  */
 export function SectionHeading({
-  eyebrow,
   title,
   description,
   align = "center",
@@ -29,16 +28,11 @@ export function SectionHeading({
         className
       )}
     >
-      {eyebrow ? (
-        <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-brand-700 dark:bg-brand-950/40 dark:text-brand-300">
-          {eyebrow}
-        </span>
-      ) : null}
-      <h2 className="text-balance text-2xl font-semibold tracking-tight text-neutral-900 dark:text-ink sm:text-3xl">
+      <h2 className="text-balance text-2xl font-semibold leading-tight tracking-tight text-neutral-900 dark:text-ink sm:text-3xl lg:text-[2.1rem]">
         {title}
       </h2>
       {description ? (
-        <p className="text-pretty text-base text-neutral-600 dark:text-ink-muted">{description}</p>
+        <p className="text-pretty text-base leading-relaxed text-neutral-600 dark:text-ink-muted">{description}</p>
       ) : null}
     </div>
   );

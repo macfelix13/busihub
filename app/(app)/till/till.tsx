@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useFormState } from "react-dom";
-import { AlertCircle, Minus, Plus } from "lucide-react";
+import { AlertCircle, Minus, Plus, Search } from "lucide-react";
 import { Button, SubmitButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
@@ -566,6 +566,7 @@ export function Till({
         setCart([]);
         setRemovingKeys(new Set());
         setTendered("");
+        setDiscountInput("");
         setCustomerId("");
       })
       .catch((err) => {
@@ -622,21 +623,25 @@ export function Till({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[3fr_2fr]">
         {/* ── left: find and add ── */}
         <div className="flex flex-col gap-3">
-          <div className="flex gap-2">
-            <input
-              ref={searchRef}
-              autoFocus
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={onSearchKeyDown}
-              placeholder="Scan a barcode, or type a name or SKU…"
-              className="min-h-[52px] w-full flex-1 rounded-xl border border-neutral-300 bg-white px-4 py-3 text-base text-neutral-900 focus:border-lime-500 focus:outline-none focus:ring-2 focus:ring-lime-400/40 dark:border-surface-line dark:bg-surface dark:text-ink"
-            />
+          <div className="flex flex-wrap gap-2">
+            <div className="relative min-w-[200px] flex-1">
+              <Search
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400 dark:text-ink-muted"
+                aria-hidden="true"
+              />
+              <input
+                ref={searchRef}
+                autoFocus
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={onSearchKeyDown}
+                placeholder="Scan barcode, or search name / SKU…"
+                className="min-h-[52px] w-full rounded-xl border border-neutral-300 bg-white py-3 pl-10 pr-4 text-base text-neutral-900 transition-[border-color,box-shadow] duration-150 hover:border-neutral-400 focus:border-lime-500 focus:outline-none focus:ring-2 focus:ring-lime-400/40 dark:border-surface-line dark:bg-surface dark:text-ink dark:placeholder:text-ink-muted/65 dark:hover:border-brand-400/50"
+              />
+            </div>
             {/* Camera-based scanning — for a till running on a phone/tablet
-                with no USB/Bluetooth scanner attached. That hardware kind
-                already works through the search box above (it types a code
-                then presses Enter, same as a keyboard). */}
+                with no USB/Bluetooth scanner attached. */}
             <Button
               type="button"
               variant="secondary"
@@ -648,9 +653,6 @@ export function Till({
             >
               Scan
             </Button>
-            {/* For something that was never added to the catalog — see
-                quickAddProduct()'s own comment for why this needs BOTH
-                products.create and inventory.receive, not just one. */}
             {canQuickAddProduct ? (
               <Button type="button" variant="secondary" onClick={openQuickAdd} className="min-h-[52px] shrink-0">
                 New item

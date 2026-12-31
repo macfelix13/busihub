@@ -15,20 +15,23 @@ export default function LoginPage() {
 
   return (
     <>
-      <h1 className="mb-1 text-xl font-semibold">Sign in</h1>
-      <p className="mb-6 text-sm text-neutral-500 dark:text-ink-muted">Welcome back to Busihub.</p>
+      <h1 className="mb-1 text-2xl font-semibold tracking-tight text-neutral-900 dark:text-ink">Sign in</h1>
+      <p className="mb-6 text-sm text-neutral-500 dark:text-ink-muted">Welcome back — sign in to open your shop.</p>
 
-      <GoogleSignInButton label="Sign in with Google" />
+      <GoogleSignInButton label="Continue with Google" />
 
       <div className="my-5 flex items-center gap-3">
         <div className="h-px flex-1 bg-neutral-200 dark:bg-surface-line" />
-        <span className="text-xs font-medium text-neutral-400 dark:text-ink-muted">OR SIGN IN WITH EMAIL</span>
+        <span className="text-xs font-medium text-neutral-400 dark:text-ink-muted">or sign in with email</span>
         <div className="h-px flex-1 bg-neutral-200 dark:bg-surface-line" />
       </div>
 
       <form action={formAction} className="flex flex-col gap-4" noValidate>
         {state.error ? (
-          <p role="alert" className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+          <p
+            role="alert"
+            className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-700 ring-1 ring-inset ring-red-200/80 dark:bg-red-950/60 dark:text-red-300 dark:ring-red-400/25"
+          >
             {state.error}
           </p>
         ) : null}
@@ -44,21 +47,24 @@ export default function LoginPage() {
         />
 
         <div className="flex justify-end">
-          <Link href="/reset-password" className="text-sm font-medium text-brand-600 hover:underline">
+          <Link
+            href="/reset-password"
+            className="text-sm font-medium text-brand-700 hover:underline dark:text-lime-300"
+          >
             Forgot password?
           </Link>
         </div>
 
         <TurnstileWidget />
 
-        <SubmitButton pendingText="Signing in…" className="mt-2 w-full">
+        <SubmitButton pendingText="Signing in…" className="mt-1 w-full">
           Sign in
         </SubmitButton>
       </form>
 
       <p className="mt-6 text-center text-sm text-neutral-500 dark:text-ink-muted">
-        Don&apos;t have an account?{" "}
-        <Link href="/register" className="font-medium text-brand-600 hover:underline">
+        New to Busihub?{" "}
+        <Link href="/register" className="font-medium text-brand-700 hover:underline dark:text-lime-300">
           Register your business
         </Link>
       </p>

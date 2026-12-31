@@ -34,7 +34,7 @@ export function ProductServiceSection() {
               {["Full inventory tracking", "Barcode scanning", "Product variants", "Stock levels & low-stock alerts", "Product sales reporting"].map(
                 (item) => (
                   <li key={item} className="flex items-start gap-2 text-sm text-neutral-700 dark:text-ink-muted">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-600 dark:text-lime-400" />
                     {item}
                   </li>
                 )
@@ -54,7 +54,7 @@ export function ProductServiceSection() {
               {["A service catalogue with your own pricing", "Quick checkout — no stock to manage", "Staff & cashier tracking", "Customer records", "Sales reporting"].map(
                 (item) => (
                   <li key={item} className="flex items-start gap-2 text-sm text-neutral-700 dark:text-ink-muted">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-600 dark:text-lime-400" />
                     {item}
                   </li>
                 )

@@ -8,6 +8,34 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: [
+          "Inter",
+          "-apple-system",
+          "BlinkMacSystemFont",
+          '"Segoe UI"',
+          "Roboto",
+          '"Helvetica Neue"',
+          "Arial",
+          "sans-serif",
+        ],
+        mono: [
+          "ui-monospace",
+          "SFMono-Regular",
+          "Menlo",
+          "Monaco",
+          "Consolas",
+          '"Liberation Mono"',
+          '"Courier New"',
+          "monospace",
+        ],
+      },
+      boxShadow: {
+        card: "0 1px 2px 0 rgb(8 44 36 / 0.04), 0 1px 3px 0 rgb(8 44 36 / 0.03)",
+        "card-hover": "0 6px 16px -4px rgb(8 44 36 / 0.08), 0 2px 6px -2px rgb(8 44 36 / 0.04)",
+        "card-dark": "0 2px 8px -2px rgb(0 0 0 / 0.28), 0 1px 2px 0 rgb(0 0 0 / 0.2)",
+        modal: "0 20px 40px -12px rgb(4 26 21 / 0.35), 0 8px 16px -6px rgb(4 26 21 / 0.2)",
+      },
       colors: {
         // Every shade except 950 is now a CSS variable, not a literal hex
         // — Settings → Business settings → Appearance's "Primary color"

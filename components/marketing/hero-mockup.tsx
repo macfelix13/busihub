@@ -35,7 +35,7 @@ export function HeroMockup() {
         {/* Sidebar — bg-brand-950 with a lime logo badge and lime
             active-nav highlight, same treatment as
             components/layout/sidebar.tsx. */}
-        <div className="flex w-36 flex-shrink-0 flex-col bg-brand-950 py-4 sm:w-40">
+        <div className="flex w-36 flex-shrink-0 flex-col border-r border-surface-line bg-brand-950 py-4 sm:w-40">
           <div className="flex items-center gap-2 px-3 pb-4">
             <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-lime-400 text-xs font-bold text-brand-950">
               B
@@ -47,7 +47,9 @@ export function HeroMockup() {
               <div
                 key={item.label}
                 className={`flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium ${
-                  item.active ? "bg-white/10 text-lime-300" : "text-brand-100"
+                  item.active
+                    ? "bg-surface text-lime-300 ring-1 ring-inset ring-surface-line/80"
+                    : "text-brand-100"
                 }`}
               >
                 <item.icon className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
@@ -62,44 +64,43 @@ export function HeroMockup() {
         <div className="flex flex-1 flex-col gap-3 bg-canvas p-4 dark:bg-canvas-dark">
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold text-neutral-900 dark:text-ink">Dashboard</span>
-            <span className="rounded-lg bg-brand-950 px-2.5 py-1.5 text-[11px] font-medium text-white">
+            <span className="rounded-lg bg-lime-400 px-2.5 py-1.5 text-[11px] font-semibold text-brand-950 shadow-sm">
               Open the till
             </span>
           </div>
 
           <div className="grid grid-cols-3 gap-2">
-            {/* First card gets the dark "hero" treatment, exactly like the
-                real dashboard's headline stat card. */}
-            <div className="rounded-xl bg-brand-950 p-2.5">
+            {/* First card gets the dark "hero" treatment, matching the real dashboard. */}
+            <div className="rounded-xl border border-transparent bg-brand-950 p-2.5 dark:border-surface-line dark:bg-surface">
               <span className="flex h-5 w-5 items-center justify-center rounded-md bg-lime-400 text-brand-950">
                 <Wallet className="h-3 w-3" aria-hidden="true" />
               </span>
               <p className="mt-1.5 text-[10px] font-medium uppercase tracking-wide text-brand-200">Net sales</p>
-              <p className="text-sm font-semibold text-white">GH₵ 2,340</p>
+              <p className="text-sm font-semibold tabular-nums text-white">GH₵ 2,340</p>
             </div>
-            <div className="rounded-xl border border-neutral-200/70 bg-white p-2.5 shadow-sm dark:border-surface-line dark:bg-surface-card">
-              <span className="flex h-5 w-5 items-center justify-center rounded-md bg-brand-50 text-brand-700 dark:bg-brand-950/40 dark:text-brand-300">
+            <div className="rounded-xl border border-neutral-200/80 bg-white p-2.5 shadow-sm dark:border-surface-line dark:bg-surface-card">
+              <span className="flex h-5 w-5 items-center justify-center rounded-md bg-brand-50 text-brand-700 dark:bg-surface dark:text-brand-300">
                 <TrendingUp className="h-3 w-3" aria-hidden="true" />
               </span>
               <p className="mt-1.5 text-[10px] font-medium uppercase tracking-wide text-neutral-500 dark:text-ink-muted">Profit</p>
-              <p className="text-sm font-semibold text-neutral-900 dark:text-ink">GH₵ 890</p>
+              <p className="text-sm font-semibold tabular-nums text-neutral-900 dark:text-ink">GH₵ 890</p>
             </div>
-            <div className="rounded-xl border border-neutral-200/70 bg-white p-2.5 shadow-sm dark:border-surface-line dark:bg-surface-card">
-              <span className="flex h-5 w-5 items-center justify-center rounded-md bg-brand-50 text-brand-700 dark:bg-brand-950/40 dark:text-brand-300">
+            <div className="rounded-xl border border-neutral-200/80 bg-white p-2.5 shadow-sm dark:border-surface-line dark:bg-surface-card">
+              <span className="flex h-5 w-5 items-center justify-center rounded-md bg-brand-50 text-brand-700 dark:bg-surface dark:text-brand-300">
                 <Receipt className="h-3 w-3" aria-hidden="true" />
               </span>
               <p className="mt-1.5 text-[10px] font-medium uppercase tracking-wide text-neutral-500 dark:text-ink-muted">Sales</p>
-              <p className="text-sm font-semibold text-neutral-900 dark:text-ink">38</p>
+              <p className="text-sm font-semibold tabular-nums text-neutral-900 dark:text-ink">38</p>
             </div>
           </div>
 
-          <div className="rounded-xl border border-neutral-200/70 bg-white p-3 shadow-sm dark:border-surface-line dark:bg-surface-card">
+          <div className="rounded-xl border border-neutral-200/80 bg-white p-3 shadow-sm dark:border-surface-line dark:bg-surface-card">
             <p className="text-[10px] font-medium uppercase tracking-wide text-neutral-500 dark:text-ink-muted">Latest sales</p>
             <div className="mt-2 flex flex-col gap-1.5">
               {LATEST_SALES.map((line) => (
                 <div key={line.name} className="flex items-center justify-between text-xs">
                   <span className="truncate text-neutral-700 dark:text-ink-muted">{line.name}</span>
-                  <span className="flex-shrink-0 font-medium text-neutral-900 dark:text-ink">{line.amount}</span>
+                  <span className="flex-shrink-0 font-medium tabular-nums text-neutral-900 dark:text-ink">{line.amount}</span>
                 </div>
               ))}
             </div>

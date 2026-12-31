@@ -35,9 +35,9 @@ export function Card({
         // now surface-card/surface-line, the same tinted-green elevation
         // tokens used across every other dark-mode surface (see
         // tailwind.config.ts's `surface` comment).
-        "rounded-2xl border border-neutral-200/70 bg-white shadow-sm shadow-neutral-900/[0.03] transition-[box-shadow,transform] duration-150 dark:border-surface-line dark:bg-surface-card",
+        "rounded-2xl border border-neutral-200/80 bg-white shadow-card transition-[box-shadow,border-color,transform] duration-150 dark:border-surface-line dark:bg-surface-card dark:shadow-card-dark",
         hoverable &&
-          "hover:-translate-y-px hover:shadow-md hover:shadow-neutral-900/5 motion-reduce:hover:translate-y-0 dark:hover:shadow-black/30",
+          "hover:-translate-y-0.5 hover:border-neutral-300 hover:shadow-card-hover motion-reduce:hover:translate-y-0 dark:hover:border-brand-400/40 dark:hover:shadow-black/40",
         className
       )}
       {...props}

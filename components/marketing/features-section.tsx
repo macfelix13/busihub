@@ -70,7 +70,7 @@ export function FeaturesSection() {
             <ul className="mt-4 flex flex-col gap-2">
               {feature.points.map((point) => (
                 <li key={point} className="flex items-start gap-2 text-sm text-neutral-600 dark:text-ink-muted">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-600 dark:text-lime-400" />
                   {point}
                 </li>
               ))}

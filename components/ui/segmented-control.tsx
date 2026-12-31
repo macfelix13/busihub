@@ -58,17 +58,18 @@ export function SegmentedControl({ options, className, size = "sm" }: SegmentedC
   return (
     <div
       className={cn(
-        "flex flex-wrap gap-1 rounded-xl border border-neutral-200 p-1 dark:border-surface-line",
+        "inline-flex flex-wrap gap-1 rounded-xl border border-neutral-200/90 bg-neutral-100/75 p-1 dark:border-surface-line dark:bg-surface-deep/65",
         className
       )}
     >
       {options.map((option) => {
         const optionClassName = cn(
-          "rounded-lg text-sm font-medium transition-colors",
+          "rounded-lg text-sm font-medium transition-[color,background-color,box-shadow] duration-150",
+          "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-600 dark:focus-visible:outline-lime-400",
           SIZE_CLASSES[size],
           option.active
-            ? "bg-brand-950 text-white"
-            : "text-neutral-600 hover:text-neutral-900 dark:text-ink-muted dark:hover:text-ink",
+            ? "bg-brand-950 text-white shadow-sm dark:bg-surface-card dark:text-lime-300 dark:ring-1 dark:ring-inset dark:ring-surface-line"
+            : "text-neutral-600 hover:bg-white/70 hover:text-neutral-900 dark:text-ink-muted dark:hover:bg-surface/70 dark:hover:text-ink",
           option.disabled && "pointer-events-none opacity-50",
           option.className
         );

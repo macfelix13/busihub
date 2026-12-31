@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { Button } from "@/components/ui/button";
 
 export interface ConfirmDialogProps {
@@ -52,16 +52,23 @@ export function ConfirmDialog({
   onCancel,
 }: ConfirmDialogProps) {
   const confirmRef = useRef<HTMLButtonElement>(null);
+  const titleId = useId();
+  const descriptionId = useId();
 
   useEffect(() => {
     if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     confirmRef.current?.focus();
 
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape" && !pending) onCancel();
     }
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, pending]);
 
@@ -69,23 +76,23 @@ export function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px] animate-fade-in"
       onClick={() => !pending && onCancel()}
       aria-hidden={false}
     >
       <div
         role="alertdialog"
         aria-modal="true"
-        aria-labelledby="confirm-dialog-title"
-        aria-describedby={description ? "confirm-dialog-description" : undefined}
+        aria-labelledby={titleId}
+        aria-describedby={description ? descriptionId : undefined}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl dark:bg-surface-card"
+        className="w-full max-w-sm rounded-2xl border border-neutral-200/80 bg-white p-5 shadow-modal animate-slide-up dark:border-surface-line dark:bg-surface-card"
       >
-        <h2 id="confirm-dialog-title" className="text-lg font-semibold">
+        <h2 id={titleId} className="text-lg font-semibold text-neutral-900 dark:text-ink">
           {title}
         </h2>
         {description ? (
-          <p id="confirm-dialog-description" className="mt-2 text-sm text-neutral-600 dark:text-ink-muted">
+          <p id={descriptionId} className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-ink-muted">
             {description}
           </p>
         ) : null}

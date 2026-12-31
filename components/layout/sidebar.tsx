@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, ChevronLeft, ChevronRight, X } from "lucide-react";
@@ -57,6 +57,21 @@ export function Sidebar({ permissions, businessName, open, onClose }: SidebarPro
   // drawer (which owns its own open/close state above) is untouched.
   const [collapsed, setCollapsed] = useState(false);
 
+  // Lock background scroll and allow Escape to close the mobile drawer.
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") onClose();
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open, onClose]);
+
   function isGroupExpanded(entry: NavGroup): boolean {
     const override = overrides[entry.label];
     if (override !== undefined) return override;
@@ -87,7 +102,9 @@ export function Sidebar({ permissions, businessName, open, onClose }: SidebarPro
             className={cn(
               "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
               FOCUS_RING,
-              active ? "bg-surface text-lime-300" : "text-brand-200 hover:bg-white/5 hover:text-white"
+              active
+                ? "bg-surface text-lime-300 ring-1 ring-inset ring-surface-line/80"
+                : "text-brand-200 hover:bg-white/[0.06] hover:text-white"
             )}
           >
             <ChildIcon className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
@@ -221,8 +238,8 @@ export function Sidebar({ permissions, businessName, open, onClose }: SidebarPro
                         collapsed && "md:justify-center md:px-2",
                         FOCUS_RING,
                         active
-                          ? "bg-surface text-lime-300"
-                          : "text-brand-100 hover:bg-white/5 hover:text-white"
+                          ? "bg-surface text-lime-300 shadow-sm ring-1 ring-inset ring-surface-line/80"
+                          : "text-brand-100 hover:bg-white/[0.06] hover:text-white"
                       )}
                     >
                       <Icon className="h-[18px] w-[18px] flex-shrink-0" aria-hidden="true" />

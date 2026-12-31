@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -51,9 +51,14 @@ export function Modal({
   pending = false,
 }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  const descriptionId = useId();
 
   useEffect(() => {
     if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     const focusable = panelRef.current?.querySelector<HTMLElement>(
       'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
     );
@@ -63,7 +68,10 @@ export function Modal({
       if (e.key === "Escape" && !pending) onClose();
     }
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, pending]);
 
@@ -71,31 +79,28 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 animate-fade-in sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-[2px] animate-fade-in sm:items-center sm:p-4"
       onClick={() => !pending && onClose()}
     >
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="modal-title"
-        aria-describedby={description ? "modal-description" : undefined}
+        aria-labelledby={titleId}
+        aria-describedby={description ? descriptionId : undefined}
         onClick={(e) => e.stopPropagation()}
         className={cn(
-          // Dark mode retuned 2026-09-11 to the same surface-card /
-          // surface-line elevation tokens used by Card — see
-          // tailwind.config.ts's `surface` comment.
-          "flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-xl animate-slide-up dark:bg-surface-card sm:rounded-2xl",
+          "flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-2xl border border-neutral-200/80 bg-white shadow-modal animate-slide-up dark:border-surface-line dark:bg-surface-card sm:rounded-2xl",
           sizeClasses[size]
         )}
       >
-        <div className="flex flex-shrink-0 items-start justify-between gap-3 border-b border-neutral-200 px-5 py-4 dark:border-surface-line">
+        <div className="flex flex-shrink-0 items-start justify-between gap-3 border-b border-neutral-200/80 px-5 py-4 dark:border-surface-line">
           <div className="min-w-0">
-            <h2 id="modal-title" className="text-base font-semibold text-neutral-900 dark:text-ink">
+            <h2 id={titleId} className="text-base font-semibold text-neutral-900 dark:text-ink">
               {title}
             </h2>
             {description ? (
-              <p id="modal-description" className="mt-0.5 text-sm text-neutral-500 dark:text-ink-muted">
+              <p id={descriptionId} className="mt-0.5 text-sm text-neutral-500 dark:text-ink-muted">
                 {description}
               </p>
             ) : null}

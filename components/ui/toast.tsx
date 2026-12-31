@@ -94,7 +94,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div
               key={toast.id}
               role={toast.type === "error" ? "alert" : "status"}
-              className="pointer-events-auto flex w-full items-start gap-3 rounded-xl border border-neutral-200 bg-white p-3.5 shadow-lg animate-slide-down dark:border-surface-line dark:bg-surface-card sm:w-full sm:max-w-sm"
+              className="pointer-events-auto flex w-full items-start gap-3 rounded-xl border border-neutral-200/90 bg-white/95 p-3.5 shadow-modal backdrop-blur-md animate-slide-down dark:border-surface-line dark:bg-surface-card/95 sm:w-full sm:max-w-sm"
             >
               <Icon className={cn("mt-0.5 h-5 w-5 flex-shrink-0", ICON_CLASSES[toast.type])} aria-hidden="true" />
               <p className="min-w-0 flex-1 text-sm text-neutral-700 dark:text-ink">{toast.message}</p>

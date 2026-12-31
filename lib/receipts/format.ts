@@ -1,4 +1,4 @@
-﻿import { formatMoney, toMinorUnits } from "@/lib/money/money";
+import { formatMoney, toMinorUnits } from "@/lib/money/money";
 
 /**
  * A receipt as plain text.
@@ -58,6 +58,8 @@ export interface ReceiptData {
   subtotal: number;
   taxTotal: number;
   total: number;
+  discountPercent?: number;
+  discountAmount?: number;
   amountTendered: number;
   changeGiven: number;
   payments: ReceiptPayment[];
@@ -148,6 +150,11 @@ export function formatReceiptText(data: ReceiptData, width: number): string {
   }
 
   out.push(rule(width));
+  if (data.discountAmount && data.discountAmount > 0) {
+    const discLabel =
+      data.discountPercent && data.discountPercent > 0 ? `Discount (${data.discountPercent}%)` : "Discount";
+    out.push(pair(discLabel, `-${money(data.discountAmount)}`, width));
+  }
   out.push(pair("Subtotal", money(data.subtotal), width));
   if (data.taxTotal > 0) out.push(pair("Tax", money(data.taxTotal), width));
   out.push(pair("TOTAL", money(data.total), width));

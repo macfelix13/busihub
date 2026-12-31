@@ -28,41 +28,41 @@ const VALUE_POINTS = [
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden">
-      <div className="mx-auto grid max-w-6xl gap-16 px-5 pb-16 pt-14 sm:px-6 sm:pt-20 lg:grid-cols-2 lg:items-center lg:gap-12 lg:pb-24 lg:pt-28">
+    <section className="relative overflow-hidden border-b border-neutral-200/70 dark:border-surface-line/70">
+      <div className="mx-auto grid max-w-6xl gap-14 px-5 pb-16 pt-12 sm:px-6 sm:pt-20 lg:grid-cols-2 lg:items-center lg:gap-12 lg:pb-24 lg:pt-24">
         <div className="flex flex-col items-start gap-6">
-          <span className="rounded-full bg-brand-50 px-3 py-1 text-sm font-medium text-brand-800 dark:bg-brand-950/40 dark:text-brand-300">
-            Built for modern businesses in Ghana
-          </span>
-          <h1 className="text-balance text-4xl font-semibold tracking-tight text-neutral-900 dark:text-ink sm:text-5xl">
-            Run your business. Sell smarter.
+          <h1 className="text-balance text-4xl font-semibold leading-[1.1] tracking-tight text-neutral-900 dark:text-ink sm:text-5xl lg:text-[3.25rem]">
+            Run your shop.{" "}
+            <span className="text-brand-700 dark:text-lime-300">Know every cedi.</span>
           </h1>
-          <p className="max-w-xl text-pretty text-lg text-neutral-600 dark:text-ink-muted">
-            Busihub is a simple, powerful POS and business management platform that helps you sell faster, manage
-            inventory, accept payments, and keep track of your business — all in one place.
+          <p className="max-w-xl text-pretty text-lg leading-relaxed text-neutral-600 dark:text-ink-muted">
+            Built for shops and service businesses in Ghana — ring up sales in seconds, track stock across branches,
+            take cash or mobile money straight into your own Paystack account, and see your real profit every day.
           </p>
-          <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
             <Link href="/register">
-              <Button className="w-full px-6 sm:w-auto">
-                Get started <ArrowRight className="h-4 w-4" />
+              <Button size="lg" className="w-full sm:w-auto">
+                Start 14-day free trial <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
             <a href="#how-it-works">
-              <Button variant="secondary" className="w-full px-6 sm:w-auto">
+              <Button variant="secondary" size="lg" className="w-full sm:w-auto">
                 See how it works
               </Button>
             </a>
           </div>
 
-          <dl className="mt-4 grid w-full grid-cols-1 gap-4 sm:grid-cols-2">
+          <dl className="mt-2 grid w-full grid-cols-1 gap-4 border-t border-neutral-200/80 pt-6 dark:border-surface-line sm:grid-cols-2">
             {VALUE_POINTS.map((point) => (
               <div key={point.title} className="flex items-start gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700 dark:bg-brand-950/40 dark:text-brand-300">
-                  <point.icon className="h-5 w-5" />
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200/60 dark:bg-surface dark:text-lime-300 dark:ring-surface-line">
+                  <point.icon className="h-4 w-4" />
                 </div>
                 <div>
                   <dt className="text-sm font-semibold text-neutral-900 dark:text-ink">{point.title}</dt>
-                  <dd className="text-sm text-neutral-500 dark:text-ink-muted">{point.description}</dd>
+                  <dd className="mt-0.5 text-sm leading-snug text-neutral-500 dark:text-ink-muted">
+                    {point.description}
+                  </dd>
                 </div>
               </div>
             ))}

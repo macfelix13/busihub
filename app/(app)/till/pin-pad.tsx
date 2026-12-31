@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useFormState } from "react-dom";
 import { Delete, KeyRound, Lock, Users } from "lucide-react";
 import { Button, SubmitButton } from "@/components/ui/button";
@@ -50,6 +51,26 @@ export function PinPad({ cashier, colleagues }: { cashier: TillCashier; colleagu
   const lockedUntil = cashier.lockedUntil ? new Date(cashier.lockedUntil) : null;
   const isLocked = lockedUntil !== null && lockedUntil > new Date();
   const colleague = colleagues.find((c) => c.id === colleagueId);
+
+  // Physical keyboard support for laptop/desktop POS terminals.
+  useEffect(() => {
+    if (mode !== "pin" || !cashier.hasPin || isLocked) return;
+    function onKeyDown(e: KeyboardEvent) {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT")) {
+        return;
+      }
+      if (/^[0-9]$/.test(e.key)) {
+        setPin((p) => (p.length < 6 ? p + e.key : p));
+      } else if (e.key === "Backspace") {
+        setPin((p) => p.slice(0, -1));
+      } else if (e.key === "Escape") {
+        setPin("");
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mode, cashier.hasPin, isLocked]);
 
   if (mode === "switch-pick") {
     return (
@@ -160,14 +181,16 @@ export function PinPad({ cashier, colleagues }: { cashier: TillCashier; colleagu
     return (
       <div className="mx-auto flex max-w-md flex-col gap-4">
         <Card className="mx-auto max-w-md p-8 text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-700 dark:bg-brand-950/40 dark:text-brand-300">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200/70 dark:bg-surface dark:text-lime-300 dark:ring-surface-line">
             <KeyRound className="h-6 w-6" aria-hidden="true" />
           </div>
-          <h1 className="text-xl font-semibold">You don&apos;t have a PIN yet</h1>
-          <p className="mt-2 text-sm text-neutral-500 dark:text-ink-muted">
-            The till confirms it&apos;s really you with a short PIN before you can start selling. Set one under{" "}
-            <span className="font-medium">My PIN</span>, then come back here.
+          <h1 className="text-xl font-semibold text-neutral-900 dark:text-ink">Set your PIN first</h1>
+          <p className="mt-2 text-sm leading-relaxed text-neutral-500 dark:text-ink-muted">
+            The till confirms it&apos;s really you with a 4–6 digit PIN before you can start serving customers.
           </p>
+          <Link href="/settings/pin" className="mt-5 block">
+            <Button className="w-full">Set my PIN</Button>
+          </Link>
         </Card>
         {colleagues.length > 0 ? (
           <Button type="button" variant="ghost" onClick={() => setMode("switch-pick")}>
@@ -208,8 +231,10 @@ export function PinPad({ cashier, colleagues }: { cashier: TillCashier; colleagu
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <span
             key={i}
-            className={`h-3 w-3 rounded-full ${
-              i < pin.length ? "bg-brand-600" : "bg-neutral-200 dark:bg-surface-line"
+            className={`h-3 w-3 rounded-full transition-all duration-150 ${
+              i < pin.length
+                ? "scale-110 bg-brand-700 dark:bg-lime-400"
+                : "bg-neutral-200 dark:bg-surface-line"
             }`}
           />
         ))}

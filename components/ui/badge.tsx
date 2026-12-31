@@ -11,20 +11,18 @@ export type BadgeVariant = "neutral" | "brand" | "success" | "warning" | "danger
  * reuses that instead of introducing a second name for the same color.
  */
 const variantClasses: Record<BadgeVariant, string> = {
-  // neutral's dark background retuned 2026-09-11 to the surface token
-  // (see tailwind.config.ts's `surface` comment) instead of plain gray,
-  // for the same reason as Card/Modal/Field — success/warning/danger/info
-  // are deliberately left on Tailwind's stock scales, unchanged.
-  neutral: "bg-neutral-100 text-neutral-700 dark:bg-surface dark:text-ink-muted",
-  // Left as brand-300 (green, not lime) deliberately — this badge is used
-  // for routine, low-emphasis tags all over the app, and the brand spec
-  // reserves lime for strategic emphasis (CTAs, active states, key
-  // numbers), not everyday pills. See tailwind.config.ts's `lime` comment.
-  brand: "bg-brand-50 text-brand-700 dark:bg-brand-950/40 dark:text-brand-300",
-  success: "bg-green-50 text-green-700 dark:bg-green-950/40 dark:text-green-300",
-  warning: "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300",
-  danger: "bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300",
-  info: "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300",
+  neutral:
+    "bg-neutral-100 text-neutral-700 ring-1 ring-inset ring-neutral-200/80 dark:bg-surface dark:text-ink-muted dark:ring-surface-line",
+  brand:
+    "bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200/70 dark:bg-brand-950/60 dark:text-brand-300 dark:ring-brand-400/25",
+  success:
+    "bg-green-50 text-green-700 ring-1 ring-inset ring-green-200/80 dark:bg-green-950/55 dark:text-green-300 dark:ring-green-400/25",
+  warning:
+    "bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200/80 dark:bg-amber-950/55 dark:text-amber-300 dark:ring-amber-400/25",
+  danger:
+    "bg-red-50 text-red-700 ring-1 ring-inset ring-red-200/80 dark:bg-red-950/55 dark:text-red-300 dark:ring-red-400/25",
+  info:
+    "bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200/80 dark:bg-blue-950/55 dark:text-blue-300 dark:ring-blue-400/25",
 };
 
 export function Badge({

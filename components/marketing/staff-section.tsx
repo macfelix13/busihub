@@ -37,7 +37,7 @@ export function StaffSection() {
           <ul className="mt-5 flex flex-col gap-2.5 border-t border-neutral-200 pt-5 dark:border-surface-line">
             {CAPABILITIES.map((item) => (
               <li key={item} className="flex items-start gap-2 text-sm text-neutral-700 dark:text-ink-muted">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-600 dark:text-lime-400" />
                 {item}
               </li>
             ))}

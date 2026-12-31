@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 :root {
+  color-scheme: light;
   /* A soft off-white rather than paper-white — cards (still pure white)
      read as raised surfaces sitting on this, instead of blending into an
      identically-white page the way they did before this pass. Values
@@ -56,6 +57,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   /* #082c24 (brand-950 / canvas.dark, "Primary Background") and #f5f7f2
      (ink / canvas.DEFAULT, "Primary Text") — the same two brand colors
      as light mode, roles swapped, rather than a separate dark-only pair. */
@@ -63,9 +65,37 @@
   --foreground: 84 24% 96%; /* #f5f7f2 */
 }
 
+html {
+  scroll-behavior: smooth;
+  text-underline-offset: 3px;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(203 213 207) transparent;
+}
+
+html.dark {
+  scrollbar-color: #28564b transparent;
+}
+
 body {
   background-color: hsl(var(--background));
   color: hsl(var(--foreground));
+  caret-color: rgb(var(--brand-600));
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  text-rendering: optimizeLegibility;
+}
+
+.dark body {
+  caret-color: rgb(var(--lime-400));
+}
+
+::selection {
+  background-color: rgb(var(--brand-200) / 0.65);
+  color: #082c24;
+}
+
+.dark ::selection {
+  background-color: rgb(var(--lime-400) / 0.28);
+  color: #f5f7f2;
 }
 
 /* Touch targets: nothing interactive on the POS should be smaller than this. */

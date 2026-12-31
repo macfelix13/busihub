@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Building2, Users, MessageSquare, TrendingUp, PauseCircle, Archive } from "lucide-react";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "Busihub Admin" };
 
@@ -81,10 +82,7 @@ export default async function AdminHomePage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Overview</h1>
-        <p className="text-neutral-500 dark:text-ink-muted">Busihub, platform-wide.</p>
-      </div>
+      <PageHeader title="Platform overview" description="Businesses, signups, and support across Busihub." />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         {stats.map((stat) => {
@@ -95,11 +93,11 @@ export default async function AdminHomePage() {
                 <p className="text-xs font-medium uppercase tracking-wide text-neutral-500 dark:text-ink-muted">
                   {stat.label}
                 </p>
-                <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700 dark:bg-brand-950/40 dark:text-brand-300">
+                <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200/70 dark:bg-surface dark:text-lime-300 dark:ring-surface-line">
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </span>
               </div>
-              <p className="mt-2 text-2xl font-semibold tabular-nums">{stat.value}</p>
+              <p className="mt-2 text-2xl font-semibold tabular-nums text-neutral-900 dark:text-ink">{stat.value}</p>
             </Card>
           );
           return stat.href ? (

@@ -42,12 +42,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  // Dark green is Busihub's standard look now (see THEME_INIT_SCRIPT below),
-  // so the browser chrome matches that by default rather than following the
-  // device's own light/dark setting — a single color, not the light/dark
-  // media-query pair this used to be.
-  themeColor: "#0a1a13",
+  // Matches brand-950 / canvas.dark (#082c24). No maximumScale lock so
+  // pinch-to-zoom remains accessible on mobile (WCAG 1.4.4).
+  themeColor: "#082c24",
 };
 
 /**

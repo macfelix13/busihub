@@ -47,7 +47,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
   const { data: saleData, error } = await supabase
     .from("sales")
     .select(
-      "id, receipt_number, status, payment_method, subtotal, tax_total, total, amount_tendered, change_given, created_at, branches(name), customers(name), cashier:profiles!sales_cashier_id_fkey(first_name, last_name)"
+      "id, receipt_number, status, payment_method, discount_percent, discount_amount, subtotal, tax_total, total, amount_tendered, change_given, created_at, branches(name), customers(name), cashier:profiles!sales_cashier_id_fkey(first_name, last_name)"
     )
     .eq("id", id)
     .maybeSingle();
@@ -65,6 +65,8 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
     receipt_number: string;
     status: string;
     payment_method: string;
+    discount_percent?: number | string;
+    discount_amount?: number | string;
     subtotal: number | string;
     tax_total: number | string;
     total: number | string;
@@ -128,6 +130,8 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
     subtotal: Number(sale.subtotal),
     taxTotal: Number(sale.tax_total),
     total: Number(sale.total),
+    discountPercent: Number(sale.discount_percent ?? 0),
+    discountAmount: Number(sale.discount_amount ?? 0),
     amountTendered: Number(sale.amount_tendered),
     changeGiven: Number(sale.change_given),
     payments: ((payments ?? []) as unknown as { method: string; amount: number | string; status: string }[]).map(

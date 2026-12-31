@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { formatMoney, toMinorUnits } from "@/lib/money/money";
 import { paymentMethodLabel } from "@/lib/validation/sales";
 import { RANGES, resolvePeriod, periodDates } from "@/lib/reports/period";
@@ -368,65 +369,44 @@ export default async function DashboardPage({
         }
       />
 
-      {/* Filters as links, so a particular week at a particular branch is
-          a URL that can be bookmarked or sent to someone. */}
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex flex-wrap gap-1 rounded-xl border border-neutral-200 p-1 dark:border-surface-line">
-          {RANGES.map((option) => (
-            <Link
-              key={option.value}
-              href={{ pathname: "/dashboard", query: linkQuery({ range: option.value, from: undefined, to: undefined }) }}
-              className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-                period.range === option.value
-                  ? "bg-brand-950 text-white dark:bg-surface dark:text-lime-300"
-                  : "text-neutral-600 hover:text-neutral-900 dark:text-ink-muted dark:hover:text-ink"
-              }`}
-            >
-              {option.label}
-            </Link>
-          ))}
-        </div>
+        <SegmentedControl
+          options={RANGES.map((option) => ({
+            key: option.value,
+            label: option.label,
+            active: period.range === option.value,
+            href: { pathname: "/dashboard", query: linkQuery({ range: option.value, from: undefined, to: undefined }) },
+          }))}
+        />
 
         {branches.length > 1 ? (
-          <div className="flex flex-wrap gap-1 rounded-xl border border-neutral-200 p-1 dark:border-surface-line">
-            <Link
-              href={{ pathname: "/dashboard", query: linkQuery({ branch: undefined }) }}
-              className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-                branchId === null
-                  ? "bg-brand-950 text-white dark:bg-surface dark:text-lime-300"
-                  : "text-neutral-600 hover:text-neutral-900 dark:text-ink-muted dark:hover:text-ink"
-              }`}
-            >
-              All branches
-            </Link>
-            {branches.map((branch) => (
-              <Link
-                key={branch.id}
-                href={{ pathname: "/dashboard", query: linkQuery({ branch: branch.id }) }}
-                className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-                  branchId === branch.id
-                    ? "bg-brand-950 text-white dark:bg-surface dark:text-lime-300"
-                    : "text-neutral-600 hover:text-neutral-900 dark:text-ink-muted dark:hover:text-ink"
-                }`}
-              >
-                {branch.name}
-              </Link>
-            ))}
-          </div>
+          <SegmentedControl
+            options={[
+              {
+                key: "all-branches",
+                label: "All branches",
+                active: branchId === null,
+                href: { pathname: "/dashboard", query: linkQuery({ branch: undefined }) },
+              },
+              ...branches.map((branch) => ({
+                key: branch.id,
+                label: branch.name,
+                active: branchId === branch.id,
+                href: { pathname: "/dashboard", query: linkQuery({ branch: branch.id }) },
+              })),
+            ]}
+          />
         ) : null}
       </div>
 
       {showOnboarding ? <OnboardingChecklist status={onboarding!} /> : null}
 
-      {/* Things that need doing, before things that merely happened. A
-          sale waiting for payment is holding stock off the shelf, so it
-          is the one number worth interrupting someone about. */}
       {waiting > 0 || urgentStock > 0 ? (
         <div className="flex flex-col gap-2">
           {waiting > 0 ? (
             <Link
               href={{ pathname: "/sales", query: { status: "awaiting_payment" } }}
-              className="flex items-center justify-between gap-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 transition-colors hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-200 dark:hover:bg-amber-950/60"
+              className="flex items-center justify-between gap-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-inset ring-amber-200/80 transition-colors hover:bg-amber-100 dark:bg-amber-950/50 dark:text-amber-200 dark:ring-amber-400/25 dark:hover:bg-amber-950/70"
             >
               <span className="flex items-center gap-2.5">
                 <Clock className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
@@ -441,7 +421,7 @@ export default async function DashboardPage({
           {urgentStock > 0 ? (
             <Link
               href="/inventory"
-              className="flex items-center justify-between gap-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-900 transition-colors hover:bg-red-100 dark:bg-red-950/40 dark:text-red-200 dark:hover:bg-red-950/60"
+              className="flex items-center justify-between gap-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-900 ring-1 ring-inset ring-red-200/80 transition-colors hover:bg-red-100 dark:bg-red-950/50 dark:text-red-200 dark:ring-red-400/25 dark:hover:bg-red-950/70"
             >
               <span className="flex items-center gap-2.5">
                 <AlertTriangle className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
@@ -512,14 +492,8 @@ export default async function DashboardPage({
                     hoverable
                     className={cn(
                       "p-4",
-                      // dark:border-transparent (its own border removed) was
-                      // fine when brand-950 differed from the page
-                      // background; now that brand-950 IS canvas.dark, an
-                      // invisible border here means this card disappears
-                      // into the page entirely in dark mode. surface-line
-                      // gives it a defined edge the same way the sidebar
-                      // and header got one, without changing its fill.
-                      isHero && "border-transparent bg-brand-950 shadow-none dark:border-surface-line"
+                      isHero &&
+                        "border-transparent bg-brand-950 shadow-sm dark:border-surface-line dark:bg-surface dark:ring-1 dark:ring-inset dark:ring-lime-400/20"
                     )}
                   >
                     <div className="flex items-start justify-between gap-2">
